@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c8283a">
+<title>Buon Natale, Marina e Alessandro</title>
+<style>
+  /* Carattere Fredoka (licenza OFL), servito dalla cartella fonts/ */
+  @font-face { font-family: "Fredoka"; font-weight: 400; font-display: swap; src: url("../fonts/fredoka-400.ttf") format("truetype"); }
+  @font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("../fonts/fredoka-600.ttf") format("truetype"); }
+  @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("../fonts/fredoka-700.ttf") format("truetype"); }
+
+  :root {
+    --red: #d12f3a; --green: #1f7a46; --blue: #146aa8; --orange: #f08a24; --yellow: #ffc83d;
+    --paper: #c8283a; --ink: #3a2a2a; --soft: #6a4a4a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Fredoka", "Chalkboard SE", "Marker Felt", sans-serif; }
+  button { font-family: inherit; }
+
+  /* carta da regalo a pois con nastro giallo verticale */
+  .paper {
+    min-height: 100vh; padding: 50px 16px 40px; display: flex; justify-content: center; align-items: flex-start;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.3) 3px, transparent 3.5px),
+      radial-gradient(circle, rgba(255,200,61,.4) 2px, transparent 2.5px),
+      linear-gradient(90deg, transparent calc(50% - 26px), var(--yellow) calc(50% - 26px), var(--yellow) calc(50% + 26px), transparent calc(50% + 26px));
+    background-size: 30px 30px, 30px 30px, 100% 100%;
+    background-position: 0 0, 15px 15px, 0 0;
+  }
+  .wrap { position: relative; width: 100%; max-width: 440px; }
+  .bow { position: absolute; left: 50%; top: -38px; margin-left: -55px; width: 110px; height: 66px; z-index: 2; }
+  .card {
+    border: 6px solid #fff; border-radius: 26px; box-shadow: 0 8px 0 rgba(0,0,0,.2);
+    background: linear-gradient(180deg, #bfe8fa 0%, #e9f7fd 40%, #fff6e2 100%);
+    padding: 36px 16px 28px; display: flex; flex-direction: column; gap: 16px;
+  }
+
+  /* due stati: gioco in corso / regalo aperto */
+  .card[data-open="false"] .only-open { display: none; }
+  .card[data-open="true"] .only-closed { display: none; }
+
+  .center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  h1 { margin: 0; font-weight: 700; }
+  .title { font-size: 54px; line-height: 1.02; letter-spacing: 1px; -webkit-text-stroke: 7px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .c1 { color: var(--red); } .c2 { color: var(--green); } .c3 { color: var(--orange); } .c4 { color: #1b7fc1; }
+  .names { margin: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 25px; padding: 6px 24px 8px; border-radius: 28px; transform: rotate(-2deg); box-shadow: 0 4px 0 #8f1c25; }
+  .names span { color: var(--yellow); }
+  .ribbon { background: var(--red); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; padding: 5px 18px 6px; border-radius: 14px; transform: rotate(-2deg); }
+  h1.voucher { font-size: 34px; line-height: 1.12; text-wrap: balance; }
+  h1.voucher:focus { outline: none; }
+  .sub { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--soft); }
+  .lead { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; }
+
+  /* la scena: fattoria innevata con i piselli nascosti */
+  .scene { width: 100%; border-radius: 20px; overflow: hidden; border: 3px solid #fff; background: linear-gradient(180deg, #cfeefc 0%, #e8f6fd 100%); }
+  .scene svg { display: block; width: 100%; height: auto; }
+  .p { cursor: pointer; outline: none; }
+  .p:focus-visible .ring { opacity: 1; stroke: var(--ink); }
+  .ring { fill: none; stroke: var(--yellow); stroke-width: 3; stroke-dasharray: 6 4; opacity: 0; }
+  .p.found .ring { opacity: 1; }
+  .p.found .pj { filter: drop-shadow(0 0 4px #ffc83d); }
+  .pj { transform-box: fill-box; transform-origin: 50% 100%; }
+
+  .count { align-self: center; background: #fff; border: 2.5px solid var(--ink); border-radius: 24px; padding: 4px 18px 5px; font-size: 19px; font-weight: 700; }
+  .count b { color: var(--red); font-size: 24px; }
+
+  .btn { display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; font-weight: 700; }
+  .btn.place { min-height: 50px; padding: 0 18px; border-radius: 28px; background: var(--green); color: #fff; font-size: 17px; box-shadow: 0 5px 0 #14502d; text-align: center; }
+  .btn.link { min-height: 44px; padding: 0 16px; background: transparent; color: var(--blue); font-size: 15px; font-weight: 600; text-decoration: underline; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .box { border-radius: 18px; padding: 18px 20px; }
+  .box.y { background: #ffeeb3; border: 2px dashed var(--orange); }
+  .box.s { background: #d8f1fc; border: 2px dashed #1b7fc1; }
+  .box h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+  .box.y h2 { color: #9a4d00; } .box.s h2 { color: #145f94; }
+  dl { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  dt { font-size: 14px; font-weight: 700; color: var(--green); }
+  dd { margin: 2px 0 0; font-size: 17px; line-height: 1.4; }
+  ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.4; }
+  li i { flex: 0 0 28px; height: 28px; border-radius: 50%; color: #fff; font-style: normal; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .wish { margin: 0; font-weight: 700; font-size: 44px; line-height: 1.1; }
+  .ps { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--soft); }
+  .stack { display: flex; flex-direction: column; gap: 18px; }
+
+  @keyframes hop { 0% { transform: translateY(0); } 30% { transform: translateY(-12px) scale(1.15); } 60% { transform: translateY(0); } 80% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+  @keyframes pop { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .p.found .pj { animation: hop .7s ease-out; }
+    .pop { animation: pop .5s ease-out; }
+  }
+</style>
+</head>
+<body>
+
+<!-- disegni riusati nella scena: cappello, lana, animali e abete -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="hat" viewBox="0 0 50 40" overflow="visible">
+  <g stroke="#3a2a2a" stroke-width="2.500" stroke-linejoin="round">
+    <path d="M5 30Q8 8 34 6Q36 20 45 30Z" fill="#d12f3a"/><rect x="2" y="27" width="46" height="9" rx="4.500" fill="#fff"/><circle cx="35" cy="6" r="5.500" fill="#fff"/>
+  </g>
+</symbol>
+<g id="wool">
+  <ellipse cx="80" cy="104" rx="46" ry="42"/>
+  <circle cx="30" cy="98" r="22"/><circle cx="38" cy="126" r="20"/><circle cx="62" cy="140" r="18"/><circle cx="98" cy="140" r="18"/>
+  <circle cx="122" cy="126" r="20"/><circle cx="130" cy="98" r="22"/><circle cx="120" cy="72" r="20"/><circle cx="96" cy="62" r="18"/>
+  <circle cx="64" cy="62" r="18"/><circle cx="40" cy="72" r="20"/>
+</g>
+<symbol id="cow" viewBox="0 0 160 170"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="48" y="138" width="24" height="22" rx="9" fill="#fff"/><rect x="88" y="138" width="24" height="22" rx="9" fill="#fff"/>
+<g class="belly">
+  <ellipse cx="80" cy="104" rx="54" ry="48" fill="#fff"/>
+  <ellipse cx="80" cy="118" rx="30" ry="25" fill="#ffe3ea" stroke="none"/>
+  <ellipse cx="44" cy="96" rx="10" ry="14" fill="#3a2a2a" stroke="none"/><ellipse cx="117" cy="110" rx="9" ry="12" fill="#3a2a2a" stroke="none"/>
+</g>
+<path d="M52 38Q40 22 49 18Q56 28 62 36Z" fill="#f3deb0"/><path d="M108 38Q120 22 111 18Q104 28 98 36Z" fill="#f3deb0"/>
+<ellipse cx="42" cy="50" rx="15" ry="8" transform="rotate(-20 42 50)" fill="#fff"/><ellipse cx="118" cy="50" rx="15" ry="8" transform="rotate(20 118 50)" fill="#fff"/>
+<ellipse cx="80" cy="54" rx="35" ry="30" fill="#fff"/>
+<ellipse cx="102" cy="46" rx="9" ry="12" fill="#3a2a2a" stroke="none"/>
+<ellipse cx="80" cy="68" rx="22" ry="14" fill="#ffb3c1"/>
+<ellipse cx="72" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/><ellipse cx="88" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/>
+<circle cx="66" cy="50" r="6.5" fill="#fff" stroke-width="2"/><circle cx="94" cy="50" r="6.5" fill="#fff" stroke-width="2"/>
+<circle cx="67" cy="51" r="3.2" fill="#3a2a2a" stroke="none"/><circle cx="93" cy="51" r="3.2" fill="#3a2a2a" stroke="none"/>
+<use href="#hat" x="56" y="-2" width="46" height="36"/>
+</g></symbol>
+<symbol id="pig" viewBox="0 0 160 170"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M130 108q18-2 14-16q-4-9-13-3" fill="none"/>
+<rect x="48" y="138" width="24" height="22" rx="9" fill="#ff86a1"/><rect x="88" y="138" width="24" height="22" rx="9" fill="#ff86a1"/>
+<g class="belly">
+  <ellipse cx="80" cy="104" rx="54" ry="48" fill="#ff9fb6"/>
+  <ellipse cx="80" cy="118" rx="30" ry="25" fill="#ffc6d3" stroke="none"/>
+</g>
+<path d="M46 44L36 18L68 30Z" fill="#ff86a1"/><path d="M114 44L124 18L92 30Z" fill="#ff86a1"/>
+<ellipse cx="80" cy="54" rx="36" ry="30" fill="#ff9fb6"/>
+<ellipse cx="80" cy="68" rx="18" ry="12" fill="#ffc6d3"/>
+<ellipse cx="73" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/><ellipse cx="87" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/>
+<circle cx="63" cy="52" r="4.5" fill="#3a2a2a" stroke="none"/><circle cx="97" cy="52" r="4.5" fill="#3a2a2a" stroke="none"/>
+<circle cx="64.500" cy="50.500" r="1.400" fill="#fff" stroke="none"/><circle cx="98.500" cy="50.500" r="1.400" fill="#fff" stroke="none"/>
+<use href="#hat" x="56" y="-2" width="46" height="36"/>
+</g></symbol>
+<symbol id="sheep" viewBox="0 0 160 170"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="52" y="138" width="20" height="22" rx="8" fill="#6b5252"/><rect x="88" y="138" width="20" height="22" rx="8" fill="#6b5252"/>
+<g class="belly">
+  <use href="#wool" stroke="#3a2a2a" stroke-width="6" fill="#3a2a2a"/>
+  <use href="#wool" stroke="none" fill="#fff"/>
+  <ellipse cx="80" cy="120" rx="26" ry="20" fill="#fff4e0" stroke="none"/>
+</g>
+<ellipse cx="50" cy="56" rx="14" ry="7" transform="rotate(-25 50 56)" fill="#6b5252"/><ellipse cx="110" cy="56" rx="14" ry="7" transform="rotate(25 110 56)" fill="#6b5252"/>
+<ellipse cx="80" cy="58" rx="26" ry="28" fill="#f3deb0"/>
+<circle cx="66" cy="32" r="11" fill="#3a2a2a" stroke="none"/><circle cx="80" cy="27" r="11" fill="#3a2a2a" stroke="none"/><circle cx="94" cy="32" r="11" fill="#3a2a2a" stroke="none"/>
+<circle cx="66" cy="32" r="9" fill="#fff" stroke="none"/><circle cx="80" cy="27" r="9" fill="#fff" stroke="none"/><circle cx="94" cy="32" r="9" fill="#fff" stroke="none"/>
+<circle cx="69" cy="56" r="4.5" fill="#3a2a2a" stroke="none"/><circle cx="91" cy="56" r="4.5" fill="#3a2a2a" stroke="none"/>
+<circle cx="70.500" cy="54.500" r="1.400" fill="#fff" stroke="none"/><circle cx="92.500" cy="54.500" r="1.400" fill="#fff" stroke="none"/>
+<ellipse cx="80" cy="68" rx="5" ry="3.500" fill="#6b5252" stroke="none"/>
+<path d="M72 75Q80 81 88 75" fill="none" stroke-width="2.500"/>
+<use href="#hat" x="58" y="-8" width="46" height="36"/>
+</g></symbol>
+<symbol id="hen" viewBox="0 0 160 170"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M66 140V160M94 140V160M56 160H74M86 160H104" fill="none" stroke="#f08a24" stroke-width="4.500"/>
+<g class="belly">
+  <ellipse cx="80" cy="102" rx="50" ry="46" fill="#fff"/>
+  <ellipse cx="80" cy="116" rx="28" ry="24" fill="#fff0cc" stroke="none"/>
+  <ellipse cx="34" cy="104" rx="11" ry="22" transform="rotate(18 34 104)" fill="#f3e3c2"/><ellipse cx="126" cy="104" rx="11" ry="22" transform="rotate(-18 126 104)" fill="#f3e3c2"/>
+</g>
+<circle cx="68" cy="28" r="8" fill="#d12f3a"/><circle cx="80" cy="22" r="8" fill="#d12f3a"/><circle cx="92" cy="28" r="8" fill="#d12f3a"/>
+<circle cx="80" cy="54" r="28" fill="#fff"/>
+<ellipse cx="80" cy="82" rx="5" ry="7" fill="#d12f3a"/>
+<path d="M72 62L88 62L80 76Z" fill="#f08a24"/>
+<circle cx="66" cy="50" r="4.500" fill="#3a2a2a" stroke="none"/><circle cx="94" cy="50" r="4.500" fill="#3a2a2a" stroke="none"/>
+<circle cx="67.500" cy="48.500" r="1.400" fill="#fff" stroke="none"/><circle cx="95.500" cy="48.500" r="1.400" fill="#fff" stroke="none"/>
+<path d="M50 82Q80 96 110 82L108 94Q80 108 52 94Z" fill="#1f7a46"/>
+<rect x="94" y="90" width="12" height="26" rx="5" fill="#1f7a46"/><path d="M94 100H106M94 108H106" fill="none" stroke="#fff" stroke-width="2.500"/>
+</g></symbol>
+<clipPath id="cap"><rect x="4" y="14" width="22" height="40" rx="11"/></clipPath>
+<!-- il pisello: capsula con faccina e cappello; il colore si cambia con --pc -->
+<symbol id="pis" viewBox="0 0 30 56">
+  <g stroke="#3a2a2a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="4" y="14" width="22" height="40" rx="11" style="fill:var(--pc,#ffa8a0)"/>
+    <circle cx="11.500" cy="33" r="2.300" fill="#3a2a2a" stroke="none"/><circle cx="18.500" cy="33" r="2.300" fill="#3a2a2a" stroke="none"/>
+    <ellipse cx="8" cy="39" rx="2.400" ry="1.600" fill="#ff6f86" opacity=".6" stroke="none"/><ellipse cx="22" cy="39" rx="2.400" ry="1.600" fill="#ff6f86" opacity=".6" stroke="none"/>
+    <path d="M12 40Q15 43.500 18 40" fill="none"/>
+    <path d="M3.500 19Q5 5 19 3Q20 12 26.500 19Z" fill="#d12f3a"/><rect x="1.500" y="16.500" width="27" height="6" rx="3" fill="#fff"/><circle cx="19.500" cy="3.500" r="3.600" fill="#fff"/>
+  </g>
+</symbol>
+<symbol id="abete" viewBox="0 0 60 84">
+  <g stroke="#3a2a2a" stroke-width="2.500" stroke-linejoin="round">
+    <rect x="25" y="68" width="10" height="14" fill="#8a5a2b"/>
+    <path d="M30 28L56 72H4Z" fill="#2f8f55"/><path d="M30 8L50 46H10Z" fill="#3aa664"/>
+    <path d="M30 8L38 24Q30 20 22 24Z" fill="#fff" stroke-width="2"/>
+  </g>
+</symbol>
+</defs></svg>
+
+<div class="paper">
+  <div class="wrap">
+
+    <!-- fiocco sopra la scheda -->
+    <svg class="bow" aria-hidden="true" viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#e09a00" stroke-width="2.5" stroke-linejoin="round" fill="#ffc83d">
+        <path d="M56 42L36 68L52 64L60 70L60 44Z"/><path d="M64 42L84 68L68 64L60 70L60 44Z"/>
+        <path d="M60 38C30-4-4 24 60 38Z"/><path d="M60 38C90-4 124 24 60 38Z"/>
+        <circle cx="60" cy="38" r="9" fill="#ffd45e"/>
+      </g>
+    </svg>
+
+    <main class="card" id="card" data-open="false">
+
+      <!-- sopra la scena -->
+      <div class="center only-closed" style="gap:12px">
+        <h1 class="title"><span class="c1">B</span><span class="c2">u</span><span class="c3">o</span><span class="c4">n</span><br><span class="c1">N</span><span class="c2">a</span><span class="c3">t</span><span class="c4">a</span><span class="c1">l</span><span class="c2">e</span></h1>
+        <p class="names">Marina <span>&amp;</span> Alessandro</p>
+      </div>
+      <div class="center only-open pop" style="gap:8px">
+        <div class="ribbon">Buono regalo</div>
+        <h1 class="voucher" id="voucher-title" tabindex="-1"><span class="c1">Un pranzo</span> <span class="c2">per due</span> <span style="color:var(--blue)">(più Lucia)</span></h1>
+        <p class="sub">Mucche vere, questa volta. I piselli restano sulla pagina.</p>
+      </div>
+
+      <!-- la scena: fattoria innevata. Sette piselli di Natale sono travestiti da animali. -->
+      <div class="scene">
+        <svg viewBox="0 0 340 380" role="group" aria-label="Una fattoria innevata con mucche, maiali, pecore e galline. Tra gli animali si nascondono sette piselli con il cappello di Babbo Natale.">
+          <g pointer-events="none">
+            <path d="M0 134Q60 104 130 124T260 116T340 126V380H0Z" fill="#e6f3fa"/>
+            <path d="M0 186Q90 166 170 184T340 176V380H0Z" fill="#fff"/>
+            <g fill="#fff"><circle cx="30" cy="30" r="3"/><circle cx="90" cy="64" r="2.500"/><circle cx="150" cy="24" r="3"/><circle cx="210" cy="50" r="2.500"/><circle cx="270" cy="22" r="3"/><circle cx="318" cy="48" r="2.500"/><circle cx="120" cy="88" r="2"/><circle cx="190" cy="40" r="2"/><circle cx="50" cy="150" r="2"/><circle cx="300" cy="150" r="2.500"/></g>
+            <use href="#abete" x="8" y="62" width="64" height="90"/>
+            <use href="#abete" x="196" y="84" width="44" height="62"/>
+            <!-- fienile -->
+            <path d="M232 90L284 52L336 90Z" fill="#8f1c25" stroke="#3a2a2a" stroke-width="2.500" stroke-linejoin="round"/>
+            <rect x="240" y="88" width="88" height="52" fill="#c8283a" stroke="#3a2a2a" stroke-width="2.500"/>
+            <rect x="266" y="102" width="36" height="38" fill="#a82230" stroke="#fff" stroke-width="3"/><path d="M266 102L302 140M302 102L266 140" stroke="#fff" stroke-width="3" fill="none"/>
+            <circle cx="284" cy="78" r="6" fill="#fff6e2" stroke="#3a2a2a" stroke-width="2"/>
+          </g>
+
+          <!-- 6. pisello renna: dietro la staccionata -->
+          <g class="p" transform="translate(84 98)" tabindex="0" role="button" aria-label="Pisello nascosto: travestito da renna">
+            <circle cx="15" cy="30" r="27" fill="transparent"/>
+            <g class="pj">
+              <path d="M5 20L-3 9M-3 9L-9 7M-3 9L-4 2M25 20L33 9M33 9L39 7M33 9L34 2" fill="none" stroke="#8a5a2b" stroke-width="2.500" stroke-linecap="round"/>
+              <use href="#pis" width="30" height="56"/>
+              <circle cx="15" cy="37.500" r="3.200" fill="#d12f3a" stroke="#3a2a2a" stroke-width="1.500"/>
+            </g>
+            <circle class="ring" cx="15" cy="30" r="30"/>
+          </g>
+
+          <!-- staccionata -->
+          <g pointer-events="none" stroke="#3a2a2a" stroke-width="2" stroke-linejoin="round">
+            <rect x="0" y="148" width="216" height="5" rx="2" fill="#fff"/><rect x="0" y="158" width="216" height="5" rx="2" fill="#fff"/>
+            <g fill="#b97d45">
+              <rect x="8" y="136" width="9" height="36" rx="2"/><rect x="40" y="136" width="9" height="36" rx="2"/><rect x="72" y="136" width="9" height="36" rx="2"/>
+              <rect x="104" y="136" width="9" height="36" rx="2"/><rect x="168" y="136" width="9" height="36" rx="2"/><rect x="200" y="136" width="9" height="36" rx="2"/>
+            </g>
+          </g>
+
+          <!-- 7. pisello-paletto: uno dei pali della staccionata -->
+          <g class="p" transform="translate(135 136) scale(.65)" tabindex="0" role="button" aria-label="Pisello nascosto: travestito da paletto della staccionata">
+            <circle cx="15" cy="32" r="30" fill="transparent"/>
+            <g class="pj"><use href="#pis" width="30" height="56" style="--pc:#b97d45"/></g>
+            <circle class="ring" cx="15" cy="30" r="32"/>
+          </g>
+
+          <!-- mucca 1, pisello-mucca, mucca 2 -->
+          <use href="#cow" x="10" y="176" width="84" height="89" pointer-events="none"/>
+          <!-- 1. pisello a macchie di mucca, in mezzo alle due mucche -->
+          <g class="p" transform="translate(96 204)" tabindex="0" role="button" aria-label="Pisello nascosto: travestito da mucca">
+            <circle cx="15" cy="30" r="27" fill="transparent"/>
+            <g class="pj">
+              <use href="#pis" width="30" height="56" style="--pc:#fff"/>
+              <g clip-path="url(#cap)" fill="#3a2a2a"><ellipse cx="8" cy="48" rx="5" ry="7"/><ellipse cx="25" cy="27" rx="4" ry="4.500"/><ellipse cx="24" cy="49" rx="4" ry="5"/></g>
+              <ellipse cx="1" cy="26" rx="5" ry="2.800" transform="rotate(-20 1 26)" fill="#fff" stroke="#3a2a2a" stroke-width="1.800"/>
+              <ellipse cx="29" cy="26" rx="5" ry="2.800" transform="rotate(20 29 26)" fill="#fff" stroke="#3a2a2a" stroke-width="1.800"/>
+              <ellipse cx="15" cy="42" rx="7" ry="4.500" fill="#ffb3c1" stroke="#3a2a2a" stroke-width="1.500"/>
+              <circle cx="12.500" cy="42" r="1" fill="#3a2a2a"/><circle cx="17.500" cy="42" r="1" fill="#3a2a2a"/>
+            </g>
+            <circle class="ring" cx="15" cy="30" r="30"/>
+          </g>
+          <use href="#cow" x="114" y="176" width="84" height="89" pointer-events="none"/>
+
+          <!-- maiale e pisello-maiale -->
+          <use href="#pig" x="214" y="176" width="84" height="89" pointer-events="none"/>
+          <!-- 4. pisello con grugno e orecchie da maiale -->
+          <g class="p" transform="translate(302 206)" tabindex="0" role="button" aria-label="Pisello nascosto: travestito da maiale">
+            <circle cx="15" cy="30" r="27" fill="transparent"/>
+            <g class="pj">
+              <use href="#pis" width="30" height="56" style="--pc:#ff9fb6"/>
+              <path d="M5 23L-2 31L8 30Z" fill="#ff86a1" stroke="#3a2a2a" stroke-width="1.800" stroke-linejoin="round"/><path d="M25 23L32 31L22 30Z" fill="#ff86a1" stroke="#3a2a2a" stroke-width="1.800" stroke-linejoin="round"/>
+              <ellipse cx="15" cy="42" rx="7.500" ry="5" fill="#ffc6d3" stroke="#3a2a2a" stroke-width="1.500"/>
+              <circle cx="12.500" cy="42" r="1.100" fill="#3a2a2a"/><circle cx="17.500" cy="42" r="1.100" fill="#3a2a2a"/>
+            </g>
+            <circle class="ring" cx="15" cy="30" r="30"/>
+          </g>
+
+          <!-- pecora e pisello-pecora -->
+          <use href="#sheep" x="6" y="268" width="96" height="102" pointer-events="none"/>
+          <!-- 2. pisello vestito di lana -->
+          <g class="p" transform="translate(110 310)" tabindex="0" role="button" aria-label="Pisello nascosto: travestito da pecora">
+            <circle cx="15" cy="30" r="27" fill="transparent"/>
+            <g class="pj">
+              <use href="#pis" width="30" height="56" style="--pc:#f3deb0"/>
+              <ellipse cx="1.500" cy="28" rx="6" ry="3" transform="rotate(-30 1.500 28)" fill="#6b5252" stroke="#3a2a2a" stroke-width="1.500"/>
+              <ellipse cx="28.500" cy="28" rx="6" ry="3" transform="rotate(30 28.500 28)" fill="#6b5252" stroke="#3a2a2a" stroke-width="1.500"/>
+              <g fill="#fff" stroke="#3a2a2a" stroke-width="1.800"><circle cx="7" cy="48" r="6.500"/><circle cx="23" cy="48" r="6.500"/><circle cx="15" cy="51" r="6.500"/><circle cx="9" cy="40.500" r="3.500" stroke="none"/></g>
+            </g>
+            <circle class="ring" cx="15" cy="30" r="30"/>
+          </g>
+
+          <!-- gallina e pisello-gallina -->
+          <use href="#hen" x="150" y="268" width="96" height="102" pointer-events="none"/>
+          <!-- 5. pisello con becco, ali e zampe da gallina -->
+          <g class="p" transform="translate(246 308)" tabindex="0" role="button" aria-label="Pisello nascosto: travestito da gallina">
+            <circle cx="15" cy="32" r="28" fill="transparent"/>
+            <g class="pj">
+              <path d="M10 53V59M20 53V59M6 59H13M17 59H24" fill="none" stroke="#f08a24" stroke-width="2.500" stroke-linecap="round"/>
+              <use href="#pis" width="30" height="56" style="--pc:#fff"/>
+              <ellipse cx="3" cy="44" rx="4" ry="8" transform="rotate(15 3 44)" fill="#f3e3c2" stroke="#3a2a2a" stroke-width="1.500"/><ellipse cx="27" cy="44" rx="4" ry="8" transform="rotate(-15 27 44)" fill="#f3e3c2" stroke="#3a2a2a" stroke-width="1.500"/>
+              <path d="M11 38.500L19 38.500L15 45Z" fill="#f08a24" stroke="#3a2a2a" stroke-width="1.500" stroke-linejoin="round"/>
+            </g>
+            <circle class="ring" cx="15" cy="32" r="31"/>
+          </g>
+
+          <!-- 3. pisello dietro la balla di fieno: si vede solo il cappello -->
+          <g class="p" transform="translate(294 306)" tabindex="0" role="button" aria-label="Pisello nascosto: dietro la balla di fieno">
+            <circle cx="15" cy="30" r="27" fill="transparent"/>
+            <g class="pj"><use href="#pis" width="30" height="56"/></g>
+            <circle class="ring" cx="15" cy="30" r="30"/>
+          </g>
+          <g pointer-events="none" stroke="#3a2a2a" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="268" y="332" width="68" height="36" rx="9" fill="#ecc760"/>
+            <path d="M278 340V360M290 338V362M302 338V362M314 338V362M326 340V360" fill="none" stroke-width="2" stroke="#b98d2c"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- sotto la scena: gioco in corso -->
+      <div class="center only-closed" style="gap:12px">
+        <div class="count" aria-live="polite"><b id="n">0</b> / 7 piselli trovati</div>
+        <p class="lead">Nel prato c'è qualcosa che non quadra: piselli di Natale in incognito tra mucche, pecore e maiali.<br>Trovateli tutti per aprire il regalo!</p>
+        <button class="btn link" type="button" id="apri">Mi arrendo, apritemi il regalo</button>
+      </div>
+
+      <!-- sotto la scena: regalo aperto -->
+      <div class="stack only-open pop">
+        <section class="box y">
+          <h2>Cosa c'è nel regalo</h2>
+          <dl>
+            <div><dt>Il pranzo</dt><dd>Menù «Le nostre radici» al ristorante Quattro Stagioni, per due persone.</dd></div>
+            <div><dt>Nel piatto</dt><dd>Salumi e latticini de La Fiorida, polenta taragna, pizzoccheri valtellinesi, carne dal loro allevamento con contorno di stagione, dessert dello chef pasticcere, caffè e acqua.</dd></div>
+            <div><dt>Dopo il caffè</dt><dd>Visita alla fattoria, alla scoperta del benessere animale e della responsabilità ambientale. Per due adulti e una bimba.</dd></div>
+          </dl>
+        </section>
+
+        <section class="box y">
+          <h2>Dove e quando</h2>
+          <dl>
+            <div><dt>Dove</dt><dd>La Fiorida, Via Lungo Adda 12, Mantello (SO), in Valtellina.</dd></div>
+            <div><dt>Quando</dt><dd>Solo la domenica a pranzo, e serve la prenotazione.</dd></div>
+            <div><dt>Scadenza</dt><dd>31 dicembre 2027. C'è tutto il tempo, ma non troppo.</dd></div>
+          </dl>
+        </section>
+
+        <section class="box s">
+          <h2>Per prenotare</h2>
+          <div class="stack" style="gap:12px">
+            <a class="btn place" href="tel:+390342680846">Telefono: 0342 680846</a>
+            <a class="btn place" href="https://wa.me/393440571213">WhatsApp (solo messaggi): 344 057 1213</a>
+            <a class="btn place" href="mailto:prenotazione@lafiorida.com">prenotazione@lafiorida.com</a>
+          </div>
+        </section>
+
+        <section class="box s">
+          <h2>Regole del buono</h2>
+          <ol>
+            <li><i style="background:var(--red)">1</i><span>Si prenota prima: di domenica a pranzo c'è la fila anche per le mucche.</span></li>
+            <li><i style="background:var(--green)">2</i><span>Ai pizzoccheri non si dice mai di no.</span></li>
+            <li><i style="background:var(--blue)">3</i><span>Lucia vota la mucca preferita. Il suo voto vale doppio.</span></li>
+            <li><i style="background:var(--orange);color:var(--ink)">4</i><span>Se vedete un pisello travestito da mucca, fate finta di niente.</span></li>
+          </ol>
+        </section>
+
+        <div class="center" style="gap:6px">
+          <p class="wish"><span class="c1">Buon</span> <span class="c2">Natale!</span></p>
+          <p class="ps">P.S. Nessun pisello è stato maltrattato nella realizzazione di questo biglietto.</p>
+          <button class="btn link" type="button" id="chiudi">Rigioca (i piselli si rinascondono)</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // Il gioco: toccando un pisello lo si "trova". Al settimo si apre il regalo.
+  // L'indirizzo con #aperto mostra direttamente il buono.
+  var card = document.getElementById('card');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ps = document.querySelectorAll('.p');
+  var n = document.getElementById('n');
+
+  function conta() { n.textContent = document.querySelectorAll('.p.found').length; return +n.textContent; }
+
+  function trova(p) {
+    if (p.classList.contains('found')) return;
+    p.classList.add('found');
+    if (conta() === ps.length) setTimeout(function () { setOpen(true, true); }, 1300);
+  }
+
+  function setOpen(open, scroll) {
+    ps.forEach(function (p) { p.classList.toggle('found', open); });
+    conta();
+    card.setAttribute('data-open', open ? 'true' : 'false');
+    try { history.replaceState(null, '', open ? '#aperto' : location.pathname + location.search); } catch (e) {}
+    if (scroll) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    if (open) document.getElementById('voucher-title').focus({ preventScroll: true });
+  }
+
+  ps.forEach(function (p) {
+    p.addEventListener('click', function () { trova(p); });
+    p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trova(p); } });
+  });
+  document.getElementById('apri').addEventListener('click', function () { setOpen(true, true); });
+  document.getElementById('chiudi').addEventListener('click', function () { setOpen(false, true); });
+  if (location.hash === '#aperto') setOpen(true, false);
+</script>
+</body>
+</html>

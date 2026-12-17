@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c8283a">
+<title>Ciao Lucia!</title>
+<style>
+  /* Carattere Fredoka (licenza OFL), servito dalla cartella fonts/ */
+  @font-face { font-family: "Fredoka"; font-weight: 400; font-display: swap; src: url("../fonts/fredoka-400.ttf") format("truetype"); }
+  @font-face { font-family: "Fredoka"; font-weight: 600; font-display: swap; src: url("../fonts/fredoka-600.ttf") format("truetype"); }
+  @font-face { font-family: "Fredoka"; font-weight: 700; font-display: swap; src: url("../fonts/fredoka-700.ttf") format("truetype"); }
+
+  :root {
+    --red: #d12f3a; --green: #1f7a46; --blue: #146aa8; --orange: #f08a24; --yellow: #ffc83d;
+    --paper: #c8283a; --ink: #3a2a2a; --soft: #6a4a4a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Fredoka", "Chalkboard SE", "Marker Felt", sans-serif; }
+  button { font-family: inherit; }
+
+  /* carta da regalo a pois con nastro giallo verticale */
+  .paper {
+    min-height: 100vh; padding: 50px 16px 40px; display: flex; justify-content: center; align-items: flex-start;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.3) 3px, transparent 3.5px),
+      radial-gradient(circle, rgba(255,200,61,.4) 2px, transparent 2.5px),
+      linear-gradient(90deg, transparent calc(50% - 26px), var(--yellow) calc(50% - 26px), var(--yellow) calc(50% + 26px), transparent calc(50% + 26px));
+    background-size: 30px 30px, 30px 30px, 100% 100%;
+    background-position: 0 0, 15px 15px, 0 0;
+  }
+  .wrap { position: relative; width: 100%; max-width: 440px; }
+  .bow { position: absolute; left: 50%; top: -38px; margin-left: -55px; width: 110px; height: 66px; z-index: 2; }
+  .card {
+    border: 6px solid #fff; border-radius: 26px; box-shadow: 0 8px 0 rgba(0,0,0,.2);
+    background: linear-gradient(180deg, #bfe8fa 0%, #e9f7fd 40%, #fff6e2 100%);
+    padding: 36px 16px 24px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+  h1 { margin: 0; font-weight: 700; font-size: 60px; line-height: 1; letter-spacing: 1px;
+    -webkit-text-stroke: 7px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .c1 { color: var(--red); } .c2 { color: var(--green); } .c3 { color: var(--orange); } .c4 { color: #1b7fc1; }
+  .lead { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; }
+
+  /* il prato con i quattro animali */
+  .prato {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 4px; padding: 14px 8px 10px; border-radius: 24px;
+    background: linear-gradient(180deg, #d8f1fc 0%, #d8f1fc 30%, #a6dc9a 30%, #8fd18a 100%);
+    border: 3px solid #fff;
+  }
+  .an { position: relative; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .an svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .an:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 20px; }
+  .say {
+    position: absolute; left: 50%; top: -6px; z-index: 2; transform: translateX(-50%); display: none; white-space: nowrap;
+    background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; padding: 3px 12px; font-size: 18px; font-weight: 700; color: var(--red);
+  }
+  .an.dance .say { display: block; }
+
+  .btn { display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer; font-weight: 700; }
+  .btn.balla { min-height: 62px; padding: 0 34px; border-radius: 32px; background: var(--yellow); color: var(--ink); font-size: 23px; box-shadow: 0 5px 0 #d9a21a; }
+  .btn.link { min-height: 44px; padding: 0 16px; background: transparent; color: var(--blue); font-size: 15px; font-weight: 600; text-decoration: underline; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .box { border-radius: 18px; padding: 18px 20px; background: #ffeeb3; border: 2px dashed var(--orange); text-align: center; }
+  .box h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #9a4d00; }
+  .box p { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; }
+  .wish { margin: 0; font-weight: 700; font-size: 38px; line-height: 1.1; }
+  .ps { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--soft); }
+
+  /* la panza che balla */
+  .belly { transform-box: fill-box; transform-origin: 50% 50%; }
+  .dancer { transform-origin: 50% 100%; }
+  @keyframes pancia { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1.14, .9); } 75% { transform: scale(.92, 1.1); } }
+  @keyframes balla { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-9px); } }
+  @keyframes pop { 0% { transform: translateX(-50%) scale(.6); } 60% { transform: translateX(-50%) scale(1.1); } 100% { transform: translateX(-50%) scale(1); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .dance .belly, .tutti .belly { animation: pancia .5s ease-in-out infinite; }
+    .dance .dancer, .tutti .dancer { animation: balla .5s ease-in-out infinite; }
+    .tutti .an:nth-child(even) .dancer { animation-delay: -.25s; }
+    .an.dance .say { animation: pop .3s ease-out; }
+  }
+</style>
+</head>
+<body>
+
+<!-- cappello di Babbo Natale e lana, riusati dagli animali -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="hat" viewBox="0 0 50 40" overflow="visible">
+  <g stroke="#3a2a2a" stroke-width="2.500" stroke-linejoin="round">
+    <path d="M5 30Q8 8 34 6Q36 20 45 30Z" fill="#d12f3a"/><rect x="2" y="27" width="46" height="9" rx="4.500" fill="#fff"/><circle cx="35" cy="6" r="5.500" fill="#fff"/>
+  </g>
+</symbol>
+<g id="wool">
+  <ellipse cx="80" cy="104" rx="46" ry="42"/>
+  <circle cx="30" cy="98" r="22"/><circle cx="38" cy="126" r="20"/><circle cx="62" cy="140" r="18"/><circle cx="98" cy="140" r="18"/>
+  <circle cx="122" cy="126" r="20"/><circle cx="130" cy="98" r="22"/><circle cx="120" cy="72" r="20"/><circle cx="96" cy="62" r="18"/>
+  <circle cx="64" cy="62" r="18"/><circle cx="40" cy="72" r="20"/>
+</g>
+</defs></svg>
+
+<div class="paper">
+  <div class="wrap">
+
+    <!-- fiocco sopra la scheda -->
+    <svg class="bow" aria-hidden="true" viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#e09a00" stroke-width="2.5" stroke-linejoin="round" fill="#ffc83d">
+        <path d="M56 42L36 68L52 64L60 70L60 44Z"/><path d="M64 42L84 68L68 64L60 70L60 44Z"/>
+        <path d="M60 38C30-4-4 24 60 38Z"/><path d="M60 38C90-4 124 24 60 38Z"/>
+        <circle cx="60" cy="38" r="9" fill="#ffd45e"/>
+      </g>
+    </svg>
+
+    <main class="card">
+      <div class="center">
+        <h1><span class="c1">C</span><span class="c2">i</span><span class="c3">a</span><span class="c4">o</span> <span class="c1">L</span><span class="c2">u</span><span class="c3">c</span><span class="c4">i</span><span class="c1">a</span><span class="c2">!</span></h1>
+        <p class="lead">Tocca gli animali:<br>ballano con la pancia!</p>
+      </div>
+
+      <div class="prato" id="prato">
+        <button class="an" type="button" data-v="mucca" aria-label="Mucca"><span class="say">MUUU!</span><svg class="dancer" viewBox="0 0 160 170" aria-hidden="true"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="48" y="138" width="24" height="22" rx="9" fill="#fff"/><rect x="88" y="138" width="24" height="22" rx="9" fill="#fff"/>
+<g class="belly">
+  <ellipse cx="80" cy="104" rx="54" ry="48" fill="#fff"/>
+  <ellipse cx="80" cy="118" rx="30" ry="25" fill="#ffe3ea" stroke="none"/>
+  <ellipse cx="44" cy="96" rx="10" ry="14" fill="#3a2a2a" stroke="none"/><ellipse cx="117" cy="110" rx="9" ry="12" fill="#3a2a2a" stroke="none"/>
+</g>
+<path d="M52 38Q40 22 49 18Q56 28 62 36Z" fill="#f3deb0"/><path d="M108 38Q120 22 111 18Q104 28 98 36Z" fill="#f3deb0"/>
+<ellipse cx="42" cy="50" rx="15" ry="8" transform="rotate(-20 42 50)" fill="#fff"/><ellipse cx="118" cy="50" rx="15" ry="8" transform="rotate(20 118 50)" fill="#fff"/>
+<ellipse cx="80" cy="54" rx="35" ry="30" fill="#fff"/>
+<ellipse cx="102" cy="46" rx="9" ry="12" fill="#3a2a2a" stroke="none"/>
+<ellipse cx="80" cy="68" rx="22" ry="14" fill="#ffb3c1"/>
+<ellipse cx="72" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/><ellipse cx="88" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/>
+<circle cx="66" cy="50" r="6.5" fill="#fff" stroke-width="2"/><circle cx="94" cy="50" r="6.5" fill="#fff" stroke-width="2"/>
+<circle cx="67" cy="51" r="3.2" fill="#3a2a2a" stroke="none"/><circle cx="93" cy="51" r="3.2" fill="#3a2a2a" stroke="none"/>
+<use href="#hat" x="56" y="-2" width="46" height="36"/>
+</g></svg></button>
+        <button class="an" type="button" data-v="maiale" aria-label="Maialino"><span class="say">OINK!</span><svg class="dancer" viewBox="0 0 160 170" aria-hidden="true"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M130 108q18-2 14-16q-4-9-13-3" fill="none"/>
+<rect x="48" y="138" width="24" height="22" rx="9" fill="#ff86a1"/><rect x="88" y="138" width="24" height="22" rx="9" fill="#ff86a1"/>
+<g class="belly">
+  <ellipse cx="80" cy="104" rx="54" ry="48" fill="#ff9fb6"/>
+  <ellipse cx="80" cy="118" rx="30" ry="25" fill="#ffc6d3" stroke="none"/>
+</g>
+<path d="M46 44L36 18L68 30Z" fill="#ff86a1"/><path d="M114 44L124 18L92 30Z" fill="#ff86a1"/>
+<ellipse cx="80" cy="54" rx="36" ry="30" fill="#ff9fb6"/>
+<ellipse cx="80" cy="68" rx="18" ry="12" fill="#ffc6d3"/>
+<ellipse cx="73" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/><ellipse cx="87" cy="68" rx="2.6" ry="4" fill="#3a2a2a" stroke="none"/>
+<circle cx="63" cy="52" r="4.5" fill="#3a2a2a" stroke="none"/><circle cx="97" cy="52" r="4.5" fill="#3a2a2a" stroke="none"/>
+<circle cx="64.500" cy="50.500" r="1.400" fill="#fff" stroke="none"/><circle cx="98.500" cy="50.500" r="1.400" fill="#fff" stroke="none"/>
+<use href="#hat" x="56" y="-2" width="46" height="36"/>
+</g></svg></button>
+        <button class="an" type="button" data-v="pecora" aria-label="Pecora"><span class="say">BEEE!</span><svg class="dancer" viewBox="0 0 160 170" aria-hidden="true"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="52" y="138" width="20" height="22" rx="8" fill="#6b5252"/><rect x="88" y="138" width="20" height="22" rx="8" fill="#6b5252"/>
+<g class="belly">
+  <use href="#wool" stroke="#3a2a2a" stroke-width="6" fill="#3a2a2a"/>
+  <use href="#wool" stroke="none" fill="#fff"/>
+  <ellipse cx="80" cy="120" rx="26" ry="20" fill="#fff4e0" stroke="none"/>
+</g>
+<ellipse cx="50" cy="56" rx="14" ry="7" transform="rotate(-25 50 56)" fill="#6b5252"/><ellipse cx="110" cy="56" rx="14" ry="7" transform="rotate(25 110 56)" fill="#6b5252"/>
+<ellipse cx="80" cy="58" rx="26" ry="28" fill="#f3deb0"/>
+<circle cx="66" cy="32" r="11" fill="#3a2a2a" stroke="none"/><circle cx="80" cy="27" r="11" fill="#3a2a2a" stroke="none"/><circle cx="94" cy="32" r="11" fill="#3a2a2a" stroke="none"/>
+<circle cx="66" cy="32" r="9" fill="#fff" stroke="none"/><circle cx="80" cy="27" r="9" fill="#fff" stroke="none"/><circle cx="94" cy="32" r="9" fill="#fff" stroke="none"/>
+<circle cx="69" cy="56" r="4.5" fill="#3a2a2a" stroke="none"/><circle cx="91" cy="56" r="4.5" fill="#3a2a2a" stroke="none"/>
+<circle cx="70.500" cy="54.500" r="1.400" fill="#fff" stroke="none"/><circle cx="92.500" cy="54.500" r="1.400" fill="#fff" stroke="none"/>
+<ellipse cx="80" cy="68" rx="5" ry="3.500" fill="#6b5252" stroke="none"/>
+<path d="M72 75Q80 81 88 75" fill="none" stroke-width="2.500"/>
+<use href="#hat" x="58" y="-8" width="46" height="36"/>
+</g></svg></button>
+        <button class="an" type="button" data-v="gallina" aria-label="Gallina"><span class="say">CO-CO-CO!</span><svg class="dancer" viewBox="0 0 160 170" aria-hidden="true"><ellipse cx="80" cy="162" rx="52" ry="6" fill="#000" opacity=".08"/><g stroke="#3a2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M66 140V160M94 140V160M56 160H74M86 160H104" fill="none" stroke="#f08a24" stroke-width="4.500"/>
+<g class="belly">
+  <ellipse cx="80" cy="102" rx="50" ry="46" fill="#fff"/>
+  <ellipse cx="80" cy="116" rx="28" ry="24" fill="#fff0cc" stroke="none"/>
+  <ellipse cx="34" cy="104" rx="11" ry="22" transform="rotate(18 34 104)" fill="#f3e3c2"/><ellipse cx="126" cy="104" rx="11" ry="22" transform="rotate(-18 126 104)" fill="#f3e3c2"/>
+</g>
+<circle cx="68" cy="28" r="8" fill="#d12f3a"/><circle cx="80" cy="22" r="8" fill="#d12f3a"/><circle cx="92" cy="28" r="8" fill="#d12f3a"/>
+<circle cx="80" cy="54" r="28" fill="#fff"/>
+<ellipse cx="80" cy="82" rx="5" ry="7" fill="#d12f3a"/>
+<path d="M72 62L88 62L80 76Z" fill="#f08a24"/>
+<circle cx="66" cy="50" r="4.500" fill="#3a2a2a" stroke="none"/><circle cx="94" cy="50" r="4.500" fill="#3a2a2a" stroke="none"/>
+<circle cx="67.500" cy="48.500" r="1.400" fill="#fff" stroke="none"/><circle cx="95.500" cy="48.500" r="1.400" fill="#fff" stroke="none"/>
+<path d="M50 82Q80 96 110 82L108 94Q80 108 52 94Z" fill="#1f7a46"/>
+<rect x="94" y="90" width="12" height="26" rx="5" fill="#1f7a46"/><path d="M94 100H106M94 108H106" fill="none" stroke="#fff" stroke-width="2.500"/>
+</g></svg></button>
+      </div>
+
+      <div class="center">
+        <button class="btn balla" type="button" id="balla">Balla con noi!</button>
+        <button class="btn link" type="button" id="suoni">Suoni: sì</button>
+      </div>
+
+      <section class="box">
+        <h2>Il regalo di Lucia</h2>
+        <p>Una gita in fattoria a trovare le mucche vere!<br>Si va con mamma e papà, di domenica.</p>
+      </section>
+
+      <div class="center" style="gap:6px">
+        <p class="wish"><span class="c1">Buon</span> <span class="c2">Natale!</span></p>
+        <p class="ps">Per mamma e papà: i dettagli del regalo sono nell'altro codice.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  // Suoni sintetizzati dal telefono (nessun file audio): un "muuu", un "oink", un "beee" e un "co-co-co"
+  var ac = null, suoni = true;
+  function audio() {
+    if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  // nota che scivola da f1 a f2 Hz in dur secondi; vib = vibrato in Hz (facoltativo)
+  function nota(f1, f2, dur, tipo, vol, vib) {
+    var a = suoni && audio(); if (!a) return;
+    var t = a.currentTime, o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+    o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    lp.type = 'lowpass'; lp.frequency.value = 1400;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    if (vib) {
+      var l = a.createOscillator(), lg = a.createGain();
+      l.frequency.value = vib; lg.gain.value = f1 * 0.04; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.05);
+    }
+    o.connect(lp); lp.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  var verso = {
+    mucca:   function () { nota(160, 105, .9, 'sawtooth', .25, 5); },
+    maiale:  function () { nota(320, 200, .16, 'square', .12); setTimeout(function () { nota(300, 180, .18, 'square', .12); }, 220); },
+    pecora:  function () { nota(420, 360, .8, 'sawtooth', .14, 22); },
+    gallina: function () { [0, 130, 260].forEach(function (d) { setTimeout(function () { nota(560, 820, .08, 'square', .1); }, d); }); }
+  };
+
+  // tocco su un animale: balla per un attimo e fa il suo verso
+  document.querySelectorAll('.an').forEach(function (b) {
+    b.addEventListener('click', function () {
+      verso[b.dataset.v]();
+      b.classList.add('dance');
+      clearTimeout(b.t); b.t = setTimeout(function () { b.classList.remove('dance'); }, 1500);
+    });
+  });
+
+  // "Balla con noi!": tutti ballano a tempo con una melodia allegra
+  var prato = document.getElementById('prato'), btn = document.getElementById('balla'), loop = null, i = 0;
+  var melodia = [262, 330, 392, 330, 440, 392, 330, 294];
+  btn.addEventListener('click', function () {
+    if (loop) { clearInterval(loop); loop = null; prato.classList.remove('tutti'); btn.textContent = 'Balla con noi!'; return; }
+    prato.classList.add('tutti'); btn.textContent = 'Fermi tutti!';
+    loop = setInterval(function () { nota(melodia[i % 8], melodia[i % 8], .24, 'triangle', .2); i++; }, 280);
+  });
+
+  var sb = document.getElementById('suoni');
+  sb.addEventListener('click', function () { suoni = !suoni; sb.textContent = 'Suoni: ' + (suoni ? 'sì' : 'no'); });
+</script>
+</body>
+</html>
